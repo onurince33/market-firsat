@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market fırsat paneli</title>
+<meta name="claude:search" content="Günlük market fırsat paneli: BİM, A101, Şok ve Migros kampanya ve aktüel ürünlerini internetteki en ucuz fiyatla karşılaştırır. Ürün kartlarına tıklayınca görsel, şube fiyatları, internet linki ve 90 günlük fiyat grafiği açılır. Beyaz zemin, yeşil vurgulu kart ızgarası.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef5f0);--mut:light-dark(#5b6470,#9fb3a7);--line:light-dark(#e6e8eb,#1d2e24);--card:light-dark(#fff,#0c1d14);--g:#00a862;--gd:light-dark(#007a47,#3ddc97);--mist:light-dark(#eafaf2,#0f2a1c);--red:light-dark(#c62828,#ff7b7b);--redbg:light-dark(#fdecec,#2a1414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--g);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,52px)}
+header p{margin:6px 0 0;opacity:.9;max-width:62ch}
+.figs{display:flex;gap:28px;flex-wrap:wrap}
+.figs div{display:flex;flex-direction:column}
+.figs .num{font-size:clamp(32px,4.5vw,48px)}
+.figs span{font-size:14px;opacity:.9}
+select,input,button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
+header select{border:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.tabs,.chips{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button,.chips button{border-radius:999px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--mist);border-color:var(--g);color:var(--gd);font-weight:600}
+#q{flex:1 1 220px}
+.note{color:var(--mut);font-size:14px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px}
+.card{all:unset;box-sizing:border-box;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgb(0 0 0/.08)}
+.card:focus-visible{outline:3px solid var(--gd)}
+.img{aspect-ratio:4/3;background:#fff;display:grid;place-items:center;border-bottom:1px solid var(--line);position:relative}
+.img img{max-width:100%;max-height:100%;object-fit:contain;padding:10px}
+.img .ph{color:#9aa3ad;font-size:13px;padding:12px;text-align:center}
+.mk{position:absolute;top:8px;left:8px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;color:#fff}
+.m-BİM{background:#d7141a}.m-A101{background:#00a0e0}.m-Şok{background:#f7a600;color:#111}.m-Migros{background:#f28c00}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.ad{font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pr{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:auto}
+.pr .num{font-size:24px}
+.old{color:var(--mut);text-decoration:line-through;font-size:14px}
+.st{font-size:13px;padding:4px 8px;border-radius:6px;align-self:flex-start}
+.s-ucuz{background:var(--mist);color:var(--gd);font-weight:600}
+.s-pahali{background:var(--redbg);color:var(--red);font-weight:600}
+.s-yok{background:light-dark(#f1f3f5,#16231b);color:var(--mut)}
+.sm{font-size:13px;color:var(--mut)}
+.more{display:block;margin:24px auto 0}
+dialog{width:min(900px,100% - 24px);max-height:calc(100% - 24px);border:0;border-radius:16px;padding:0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+.dh{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;padding:20px}
+@media(max-width:640px){.dh{grid-template-columns:minmax(0,1fr)}}
+.dh .img{border:1px solid var(--line);border-radius:12px}
+.dh h2{font-size:clamp(22px,3vw,30px);margin:8px 0 10px}
+.big{font-size:40px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600}
+.links a.alt{background:var(--mist);color:var(--gd)}
+.sec{padding:0 20px 20px}
+.sec h3{font-size:18px;margin:8px 0 10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+td.r,th.r{text-align:right;white-space:nowrap}
+tr.best td{background:var(--mist)}
+.x{position:sticky;top:0;float:right;margin:10px 10px 0 0;border-radius:999px;width:44px;padding:0}
+#ch{width:100%;height:200px;display:block}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.load{padding:40px 0;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div>
+    <h1 id="baslik">Bugünün gerçek fırsatları</h1>
+    <p>BİM, A101, Şok ve Migros'taki kampanya ve aktüel ürünler, Mersin'deki diğer marketler ve internetteki en ucuz fiyatla karşılaştırıldı.</p>
+  </div>
+  <div class="figs">
+    <div><b class="num" id="f1">–</b><span>gerçek fırsat</span></div>
+    <div><b class="num" id="f2">–</b><span>aktüel ürün</span></div>
+    <div><label class="sm" for="gun" style="color:#fff;opacity:.9">Gün</label><select id="gun"></select></div>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="bar">
+    <div class="tabs" id="tabs">
+      <button id="t-firsat" data-t="firsat" aria-pressed="true">Gerçek fırsatlar</button>
+      <button id="t-aktuel" data-t="aktuel" aria-pressed="false">Aktüel ürünler</button>
+      <button id="t-dikkat" data-t="dikkat" aria-pressed="false">Sahte indirim</button>
+    </div>
+  </div>
+  <div class="bar">
+    <div class="chips" id="chips"></div>
+    <input id="q" type="search" placeholder="Ürün ara: dolap, süpürge, peynir…" aria-label="Ürün ara">
+    <select id="sira" aria-label="Sıralama">
+      <option value="tas">En çok tasarruf</option>
+      <option value="ucuz">Fiyat: düşükten</option>
+      <option value="pahali">Fiyat: yüksekten</option>
+    </select>
+    <select id="durum" aria-label="Durum" hidden>
+      <option value="">Tüm aktüeller</option>
+      <option value="ucuz">İnternetten ucuz ya da eşit</option>
+      <option value="pahali">İnternette daha ucuz</option>
+      <option value="yok">Karşılaştırılamadı</option>
+    </select>
+  </div>
+  <p class="note" id="not"></p>
+  <div class="grid" id="grid"><p class="load">Yükleniyor…</p></div>
+  <button class="more" id="more" hidden>Daha fazla göster</button>
+</div></main>
+
+<dialog id="dlg" aria-label="Ürün ayrıntısı"><button class="x" id="kapat" aria-label="Kapat">✕</button><div id="det"></div></dialog>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tl = v => v == null ? '–' : Number(v).toLocaleString('tr-TR', {minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2}) + ' ₺';
+const url = v => /^https?:\/\//.test(v || '') ? esc(v) : '';
+const MARKETS = ['Tümü', 'BİM', 'A101', 'Şok', 'Migros'];
+const RENK = {'BİM': '#d7141a', 'A101': '#00a0e0', 'Şok': '#f7a600', 'Migros': '#f28c00', 'CarrefourSA': '#1e4fa3', 'Tarım Kredi': '#2e7d32'};
+const NOT = {
+  firsat: 'Afiş fiyatı Mersin\'deki diğer marketlerden ve internetteki en ucuz fiyattan düşük ya da ona eşit olan ürünler.',
+  aktuel: 'Dolap, ev aletleri, mutfak, tekstil dahil bütün aktüeller. BİM resmi siteden; A101 ve Şok katalog haberlerinden (resmi siteleri aktüeli vermiyor). Markası yazmayan ürün internette güvenilir eşleşmediği için "karşılaştırılamadı" görünür.',
+  dikkat: 'Afişte indirim var ama başka markette daha ucuz ya da fiyat zaten bu seviyedeydi.'
+};
+let veri = [], tur = 'firsat', market = 'Tümü', goster = 60;
+
+$('#chips').innerHTML = MARKETS.map((m, i) => `<button id="c${i}" data-m="${esc(m)}" aria-pressed="${m === market}">${esc(m)}</button>`).join('');
+
+function tasarruf(u) {
+  const ref = u.online ?? (Object.values(u.diger || {}).length ? Math.min(...Object.values(u.diger)) : null);
+  return ref ? (ref - u.fiyat) / ref : -1;
+}
+function durumYazi(u) {
+  if (u.durum === 'ucuz') return u.online ? (u.fiyat < u.online ? `İnternetten %${Math.round(100 * (1 - u.fiyat / u.online))} ucuz` : 'İnternetteki en ucuzla aynı') : 'Piyasanın en ucuzu';
+  if (u.durum === 'pahali') return u.online && u.tur === 'aktuel' ? `İnternette ${tl(u.online)}` : 'Başka yerde daha ucuz';
+  return 'Karşılaştırılamadı';
+}
+function liste() {
+  const q = $('#q').value.trim().toLocaleLowerCase('tr');
+  const d = $('#durum').value;
+  let l = veri.filter(u => u.tur === tur && (market === 'Tümü' || u.market === market) &&
+    (!q || u.ad.toLocaleLowerCase('tr').includes(q)) && (tur !== 'aktuel' || !d || u.durum === d));
+  const s = $('#sira').value;
+  l.sort(s === 'ucuz' ? (a, b) => a.fiyat - b.fiyat : s === 'pahali' ? (a, b) => b.fiyat - a.fiyat :
+    tur === 'aktuel' ? (a, b) => (b.durum === 'ucuz') - (a.durum === 'ucuz') || tasarruf(b) - tasarruf(a) : (a, b) => tasarruf(b) - tasarruf(a));
+  return l;
+}
+function kart(u, i) {
+  const img = url(u.gorsel) ? `<img src="${url(u.gorsel)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="ph">Görsel yok</span>`;
+  const eski = u.eski && u.eski > u.fiyat ? `<span class="old">${tl(u.eski)}</span>` : '';
+  return `<button class="card" data-i="${i}" id="k${i}"><div class="img">${img}<span class="mk m-${esc(u.market)}">${esc(u.market)}</span></div>
+    <div class="body"><div class="ad">${esc(u.ad)}</div>
+    <div class="pr"><b class="num">${tl(u.fiyat)}</b>${eski}</div>
+    <span class="st s-${esc(u.durum)}">${esc(durumYazi(u))}</span>
+    ${u.satis ? `<span class="sm">Satış: ${esc(u.satis)}</span>` : ''}</div></button>`;
+}
+let goru = [];
+function ciz() {
+  goru = liste();
+  $('#not').textContent = `${goru.length} ürün. ` + NOT[tur];
+  $('#grid').innerHTML = goru.length ? goru.slice(0, goster).map(kart).join('') : '<p class="load">Bu filtrede ürün yok.</p>';
+  $('#more').hidden = goru.length <= goster;
+  $('#durum').hidden = tur !== 'aktuel';
+}
+function grafik(u) {
+  const seri = Object.entries(u.gecmis || {}).filter(([, s]) => s.length > 1);
+  if (!seri.length) return '';
+  return `<div class="sec"><h3>Son 90 gün raf fiyatı</h3><svg id="ch" role="img" aria-label="Fiyat geçmişi grafiği"></svg>
+    <div class="leg">${seri.map(([m]) => `<span><i style="background:${RENK[m] || '#888'}"></i>${esc(m)}</span>`).join('')}</div></div>`;
+}
+function grafikCiz(u) {
+  const svg = $('#ch'); if (!svg) return;
+  const seri = Object.entries(u.gecmis || {}).filter(([, s]) => s.length > 1);
+  const W = svg.clientWidth || 600, H = 200, p = 36;
+  const ts = seri.flatMap(([, s]) => s.map(([d]) => +new Date(d)));
+  const vs = seri.flatMap(([, s]) => s.map(([, v]) => v)).concat(u.fiyat);
+  const t0 = Math.min(...ts), t1 = Math.max(...ts), v0 = Math.min(...vs) * 0.97, v1 = Math.max(...vs) * 1.03;
+  const X = t => p + (W - p - 8) * (t - t0) / ((t1 - t0) || 1), Y = v => 8 + (H - 30) * (1 - (v - v0) / ((v1 - v0) || 1));
+  const ink = getComputedStyle(document.body).color;
+  let h = [v0, (v0 + v1) / 2, v1].map(v => `<text x="2" y="${Y(v) + 4}" font-size="11" fill="${ink}" opacity=".6">${Math.round(v)}</text><line x1="${p}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="${ink}" opacity=".1"/>`).join('');
+  h += seri.map(([m, s]) => `<polyline fill="none" stroke-width="2" stroke="${RENK[m] || '#888'}" points="${s.map(([d, v]) => X(+new Date(d)) + ',' + Y(v)).join(' ')}"/>`).join('');
+  h += `<line x1="${p}" x2="${W}" y1="${Y(u.fiyat)}" y2="${Y(u.fiyat)}" stroke="#00a862" stroke-dasharray="4 4"/><text x="${W - 4}" y="${Y(u.fiyat) - 5}" text-anchor="end" font-size="11" fill="#00a862">bugün ${esc(tl(u.fiyat))}</text>`;
+  h += `<text x="${p}" y="${H - 4}" font-size="11" fill="${ink}" opacity=".6">${esc(new Date(t0).toLocaleDateString('tr-TR'))}</text><text x="${W - 4}" y="${H - 4}" text-anchor="end" font-size="11" fill="${ink}" opacity=".6">${esc(new Date(t1).toLocaleDateString('tr-TR'))}</text>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = h;
+}
+function detay(u) {
+  const img = url(u.gorsel) ? `<img src="${url(u.gorsel)}" alt="${esc(u.ad)}" referrerpolicy="no-referrer">` : `<span class="ph">Görsel yok</span>`;
+  const links = [
+    url(u.online_link) && `<a href="${url(u.online_link)}" target="_blank" rel="noopener">İnternetteki en ucuz: ${esc(tl(u.online))}</a>`,
+    url(u.link) && `<a class="alt" href="${url(u.link)}" target="_blank" rel="noopener">${u.kaynak ? 'Katalog haberi' : esc(u.market) + ' sayfası'}</a>`,
+    `<a class="alt" href="https://www.akakce.com/arama/?q=${encodeURIComponent(u.ad)}" target="_blank" rel="noopener">Akakçe'de ara</a>`,
+    `<a class="alt" href="https://www.cimri.com/arama?q=${encodeURIComponent(u.ad)}" target="_blank" rel="noopener">Cimri'de ara</a>`
+  ].filter(Boolean).join('');
+  const satir = [
+    ['Durum', durumYazi(u)],
+    ['Afiş fiyatı', tl(u.fiyat) + (u.eski && u.eski > u.fiyat ? ` (önce ${tl(u.eski)})` : '')],
+    u.normal && ['Normal raf fiyatı', tl(u.normal)],
+    u.online && ['İnternette en ucuz', tl(u.online) + (u.online_ad ? ` · ${u.online_ad}` : '')],
+    u.promosyon && ['Kampanya', u.promosyon],
+    u.satis && ['Satış', u.satis],
+    u.kategori && ['Kategori', u.kategori],
+    u.eslesen && ['Karşılaştırılan ürün', u.eslesen],
+    u.neden && ['Değerlendirme', u.neden]
+  ].filter(Boolean).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+  const mag = u.magazalar.length ? `<div class="sec"><h3>Mağazalardaki fiyatlar</h3><div class="scroll"><table class="stack"><thead><tr><th>Market</th><th>Şube</th><th class="r">Fiyat</th><th class="r">İndirimsiz</th><th>Kampanya</th></tr></thead><tbody>${
+    u.magazalar.map((m, i) => `<tr class="${i ? '' : 'best'}"><td>${esc(m.market)}</td><td>${esc(m.sube)}</td><td class="r"><b>${esc(tl(m.fiyat))}</b></td><td class="r">${m.indirimsiz && m.indirimsiz > m.fiyat ? esc(tl(m.indirimsiz)) : ''}</td><td>${esc(m.promosyon || (m.indirimli ? 'İndirimde' : ''))}</td></tr>`).join('')
+  }</tbody></table></div></div>` : (Object.keys(u.diger).length ? `<div class="sec"><h3>Diğer marketler</h3><div class="scroll"><table><tbody>${
+    Object.entries(u.diger).sort((a, b) => a[1] - b[1]).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r">${esc(tl(v))}</td></tr>`).join('')}</tbody></table></div></div>` : '');
+  $('#det').innerHTML = `<div class="dh"><div class="img">${img}<span class="mk m-${esc(u.market)}">${esc(u.market)}</span></div>
+    <div><h2>${esc(u.ad)}</h2><b class="num big">${esc(tl(u.fiyat))}</b><div class="links">${links}</div></div></div>
+    <div class="sec"><div class="scroll"><table>${satir}</table></div></div>${mag}${grafik(u)}`;
+  $('#dlg').showModal();
+  requestAnimationFrame(() => grafikCiz(u));
+}
+async function yukle(gun) {
+  $('#grid').innerHTML = '<p class="load">Yükleniyor…</p>';
+  const r = await fetch(`data/${gun}.json`, {cache: 'no-cache'});
+  const d = await r.json();
+  veri = d.urunler;
+  const [y, a, g] = gun.split('-').map(Number);
+  const bugun = new Date(), tar = new Date(y, a - 1, g);
+  $('#baslik').textContent = tar.toDateString() === bugun.toDateString() ? 'Bugünün gerçek fırsatları' : tar.toLocaleDateString('tr-TR', {day: 'numeric', month: 'long'}) + ' fırsatları';
+  $('#f1').textContent = veri.filter(u => u.tur === 'firsat').length + veri.filter(u => u.tur === 'aktuel' && u.durum === 'ucuz').length;
+  $('#f2').textContent = veri.filter(u => u.tur === 'aktuel').length;
+  goster = 60; ciz();
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tur = b.dataset.t; document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); goster = 60; ciz(); });
+$('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; market = b.dataset.m; document.querySelectorAll('#chips button').forEach(x => x.setAttribute('aria-pressed', x === b)); goster = 60; ciz(); });
+['#q', '#sira', '#durum'].forEach(s => $(s).addEventListener('input', () => { goster = 60; ciz(); }));
+$('#more').addEventListener('click', () => { goster += 60; ciz(); });
+$('#grid').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) detay(goru[+c.dataset.i]); });
+$('#kapat').addEventListener('click', () => $('#dlg').close());
+$('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) $('#dlg').close(); });
+$('#gun').addEventListener('change', e => yukle(e.target.value));
+fetch('data/index.json', {cache: 'no-cache'}).then(r => r.json()).then(g => {
+  $('#gun').innerHTML = g.map(d => `<option value="${esc(d)}">${esc(new Date(d + 'T12:00').toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', weekday: 'short'}))}</option>`).join('');
+  if (g.length) yukle(g[0]); else $('#grid').innerHTML = '<p class="load">Henüz veri yok.</p>';
+}).catch(() => { $('#grid').innerHTML = '<p class="load">Veri yüklenemedi.</p>'; });
+}
+</script>
+</body>
+</html>
