@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Market fırsat paneli</title>
-<meta name="claude:search" content="Günlük market fırsat paneli: BİM, A101, Şok ve Migros kampanya ve aktüel ürünlerini internetteki en ucuz fiyatla karşılaştırır. Ürün kartlarına tıklayınca görsel, şube fiyatları, internet linki ve 90 günlük fiyat grafiği açılır. Beyaz zemin, yeşil vurgulu kart ızgarası.">
+<meta name="claude:search" content="Günlük market fırsat paneli: BİM, A101, Şok ve Migros kampanya ve aktüel ürünlerini internetteki en ucuz fiyatla karşılaştırır. Kategoriye göre süzülür; ürün kartlarına tıklayınca görsel, şube fiyatları, internet linki ve 90 günlük fiyat grafiği açılır. Beyaz zemin, yeşil vurgulu kart ızgarası.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -32,6 +32,7 @@ header select{border:0}
 .tabs,.chips{display:flex;flex-wrap:wrap;gap:8px}
 .tabs button,.chips button{border-radius:999px}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kat button{min-height:40px;font-size:15px}.kat button .sm{margin-left:4px}
 .chips button[aria-pressed=true]{background:var(--mist);border-color:var(--g);color:var(--gd);font-weight:600}
 #q{flex:1 1 220px}
 .note{color:var(--mut);font-size:14px;margin:0 0 16px}
@@ -86,12 +87,12 @@ tr.best td{background:var(--mist)}
 <body>
 <header class="band"><div class="wrap">
   <div>
-    <h1 id="baslik">Bugünün gerçek fırsatları</h1>
-    <p>BİM, A101, Şok ve Migros'taki kampanya ve aktüel ürünler, Mersin'deki diğer marketler ve internetteki en ucuz fiyatla karşılaştırıldı.</p>
+    <h1 id="baslik">Bugünün gerçek indirimleri</h1>
+    <p>BİM, A101, Şok ve Migros'ta gerçekten indirime girmiş ürünler: Mersin'deki diğer marketlerden ve internetteki en ucuz fiyattan pahalı olmayanlar. Gıdadan mobilyaya bütün kategoriler.</p>
   </div>
   <div class="figs">
-    <div><b class="num" id="f1">–</b><span>gerçek fırsat</span></div>
-    <div><b class="num" id="f2">–</b><span>aktüel ürün</span></div>
+    <div><b class="num" id="f1">–</b><span>gerçek indirim</span></div>
+    <div><b class="num" id="f2">–</b><span>kategori</span></div>
     <div><label class="sm" for="gun" style="color:#fff;opacity:.9">Gün</label><select id="gun"></select></div>
   </div>
 </div></header>
@@ -99,24 +100,19 @@ tr.best td{background:var(--mist)}
 <main class="band"><div class="wrap">
   <div class="bar">
     <div class="tabs" id="tabs">
-      <button id="t-firsat" data-t="firsat" aria-pressed="true">Gerçek fırsatlar</button>
-      <button id="t-aktuel" data-t="aktuel" aria-pressed="false">Aktüel ürünler</button>
+      <button id="t-firsat" data-t="firsat" aria-pressed="true">Gerçek indirimler</button>
       <button id="t-dikkat" data-t="dikkat" aria-pressed="false">Sahte indirim</button>
     </div>
   </div>
+  <div class="bar"><div class="chips kat" id="kats" aria-label="Kategori"></div></div>
   <div class="bar">
     <div class="chips" id="chips"></div>
-    <input id="q" type="search" placeholder="Ürün ara: dolap, süpürge, peynir…" aria-label="Ürün ara">
+    <input id="q" type="search" placeholder="Ara: puding, dolap, süpürge…" aria-label="Ürün ara">
     <select id="sira" aria-label="Sıralama">
-      <option value="tas">En çok tasarruf</option>
+      <option value="tas">En uygun (internete göre)</option>
+      <option value="ind">İndirim oranı</option>
       <option value="ucuz">Fiyat: düşükten</option>
       <option value="pahali">Fiyat: yüksekten</option>
-    </select>
-    <select id="durum" aria-label="Durum" hidden>
-      <option value="">Tüm aktüeller</option>
-      <option value="ucuz">İnternetten ucuz ya da eşit</option>
-      <option value="pahali">İnternette daha ucuz</option>
-      <option value="yok">Karşılaştırılamadı</option>
     </select>
   </div>
   <p class="note" id="not"></p>
@@ -131,15 +127,25 @@ tr.best td{background:var(--mist)}
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tl = v => v == null ? '–' : Number(v).toLocaleString('tr-TR', {minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2}) + ' ₺';
-const url = v => /^https?:\/\//.test(v || '') ? esc(v) : '';
+const url = v => /^(https?:\/\/|img\/)/.test(v || '') ? esc(v) : '';
 const MARKETS = ['Tümü', 'BİM', 'A101', 'Şok', 'Migros'];
 const RENK = {'BİM': '#d7141a', 'A101': '#00a0e0', 'Şok': '#f7a600', 'Migros': '#f28c00', 'CarrefourSA': '#1e4fa3', 'Tarım Kredi': '#2e7d32'};
 const NOT = {
-  firsat: 'Afiş fiyatı Mersin\'deki diğer marketlerden ve internetteki en ucuz fiyattan düşük ya da ona eşit olan ürünler.',
-  aktuel: 'Dolap, ev aletleri, mutfak, tekstil dahil bütün aktüeller. BİM resmi siteden; A101 ve Şok katalog haberlerinden (resmi siteleri aktüeli vermiyor). Markası yazmayan ürün internette güvenilir eşleşmediği için "karşılaştırılamadı" görünür.',
-  dikkat: 'Afişte indirim var ama başka markette daha ucuz ya da fiyat zaten bu seviyedeydi.'
+  firsat: 'Yalnız gerçek indirimler: fiyat Mersin\'deki diğer marketlerden ve internetteki en ucuz fiyattan düşük ya da ona eşit. Kampanya ve aktüel ürünler, bütün kategoriler.',
+  dikkat: 'Afişte ya da aktüelde indirimli görünüyor ama başka markette veya internette daha ucuz, ya da fiyat zaten bu seviyedeydi.'
 };
-let veri = [], tur = 'firsat', market = 'Tümü', goster = 60;
+const GRUPLAR = ['Gıda', 'İçecek', 'Temizlik', 'Kişisel bakım', 'Bebek', 'Elektrikli ev aletleri', 'Elektronik', 'Mobilya',
+  'Mutfak ve ev eşyaları', 'Ev tekstili', 'Giyim', 'Oyuncak ve hobi', 'Hırdavat ve bahçe', 'Diğer'];
+const indOran = u => u.ref ? 1 - u.fiyat / u.ref : 0;
+function katlar() {
+  const l = veri.filter(u => u.tur === tur && (market === 'Tümü' || u.market === market));
+  const say = g => l.filter(u => g === 'Tümü' || u.grup === g).length;
+  if (grup !== 'Tümü' && !say(grup)) grup = 'Tümü';
+  $('#kats').innerHTML = ['Tümü', ...GRUPLAR].filter(g => g === 'Tümü' || say(g)).map((g, i) =>
+    `<button id="g${i}" data-g="${esc(g)}" aria-pressed="${g === grup}">${esc(g === 'Tümü' ? 'Tüm kategoriler' : g)} <span class="sm">${say(g)}</span></button>`).join('');
+}
+let veri = [], tur = 'firsat', market = 'Tümü', grup = 'Tümü', goster = 60;
+const nrm = v => String(v || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 $('#chips').innerHTML = MARKETS.map((m, i) => `<button id="c${i}" data-m="${esc(m)}" aria-pressed="${m === market}">${esc(m)}</button>`).join('');
 
@@ -149,35 +155,34 @@ function tasarruf(u) {
 }
 function durumYazi(u) {
   if (u.durum === 'ucuz') return u.online ? (u.fiyat < u.online ? `İnternetten %${Math.round(100 * (1 - u.fiyat / u.online))} ucuz` : 'İnternetteki en ucuzla aynı') : 'Piyasanın en ucuzu';
-  if (u.durum === 'pahali') return u.online && u.tur === 'aktuel' ? `İnternette ${tl(u.online)}` : 'Başka yerde daha ucuz';
+  if (u.durum === 'pahali') return u.online && u.online < u.fiyat ? `İnternette ${tl(u.online)}` : 'Başka yerde daha ucuz';
   return 'Karşılaştırılamadı';
 }
 function liste() {
-  const q = $('#q').value.trim().toLocaleLowerCase('tr');
-  const d = $('#durum').value;
-  let l = veri.filter(u => u.tur === tur && (market === 'Tümü' || u.market === market) &&
-    (!q || u.ad.toLocaleLowerCase('tr').includes(q)) && (tur !== 'aktuel' || !d || u.durum === d));
+  const q = nrm($('#q').value.trim()).split(/\s+/).filter(Boolean);
+  let l = veri.filter(u => u.tur === tur && (market === 'Tümü' || u.market === market) && (grup === 'Tümü' || u.grup === grup) &&
+    q.every(w => nrm(u.ad + ' ' + (u.grup || '') + ' ' + (u.kategori || '')).includes(w)));
   const s = $('#sira').value;
   l.sort(s === 'ucuz' ? (a, b) => a.fiyat - b.fiyat : s === 'pahali' ? (a, b) => b.fiyat - a.fiyat :
-    tur === 'aktuel' ? (a, b) => (b.durum === 'ucuz') - (a.durum === 'ucuz') || tasarruf(b) - tasarruf(a) : (a, b) => tasarruf(b) - tasarruf(a));
+    s === 'ind' ? (a, b) => indOran(b) - indOran(a) || tasarruf(b) - tasarruf(a) : (a, b) => tasarruf(b) - tasarruf(a));
   return l;
 }
 function kart(u, i) {
   const img = url(u.gorsel) ? `<img src="${url(u.gorsel)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="ph">Görsel yok</span>`;
-  const eski = u.eski && u.eski > u.fiyat ? `<span class="old">${tl(u.eski)}</span>` : '';
+  const eski = u.ref ? `<span class="old">${tl(u.ref)}</span><span class="st s-ucuz">%${Math.round(100 * indOran(u))} indirim</span>` : '';
   return `<button class="card" data-i="${i}" id="k${i}"><div class="img">${img}<span class="mk m-${esc(u.market)}">${esc(u.market)}</span></div>
     <div class="body"><div class="ad">${esc(u.ad)}</div>
     <div class="pr"><b class="num">${tl(u.fiyat)}</b>${eski}</div>
     <span class="st s-${esc(u.durum)}">${esc(durumYazi(u))}</span>
-    ${u.satis ? `<span class="sm">Satış: ${esc(u.satis)}</span>` : ''}</div></button>`;
+    <span class="sm">${esc(u.grup || '')}${u.satis ? ' · Aktüel: ' + esc(u.satis) : ''}</span></div></button>`;
 }
 let goru = [];
 function ciz() {
   goru = liste();
+  katlar();
   $('#not').textContent = `${goru.length} ürün. ` + NOT[tur];
   $('#grid').innerHTML = goru.length ? goru.slice(0, goster).map(kart).join('') : '<p class="load">Bu filtrede ürün yok.</p>';
   $('#more').hidden = goru.length <= goster;
-  $('#durum').hidden = tur !== 'aktuel';
 }
 function grafik(u) {
   const seri = Object.entries(u.gecmis || {}).filter(([, s]) => s.length > 1);
@@ -210,12 +215,12 @@ function detay(u) {
   ].filter(Boolean).join('');
   const satir = [
     ['Durum', durumYazi(u)],
-    ['Afiş fiyatı', tl(u.fiyat) + (u.eski && u.eski > u.fiyat ? ` (önce ${tl(u.eski)})` : '')],
+    ['Fiyat', tl(u.fiyat) + (u.ref ? ` (önce ${tl(u.ref)}, %${Math.round(100 * indOran(u))} indirim)` : '')],
     u.normal && ['Normal raf fiyatı', tl(u.normal)],
     u.online && ['İnternette en ucuz', tl(u.online) + (u.online_ad ? ` · ${u.online_ad}` : '')],
     u.promosyon && ['Kampanya', u.promosyon],
     u.satis && ['Satış', u.satis],
-    u.kategori && ['Kategori', u.kategori],
+    ['Kategori', (u.grup || '') + (u.kategori && u.kategori !== u.grup ? ` · ${u.kategori}` : '')],
     u.eslesen && ['Karşılaştırılan ürün', u.eslesen],
     u.neden && ['Değerlendirme', u.neden]
   ].filter(Boolean).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
@@ -236,14 +241,15 @@ async function yukle(gun) {
   veri = d.urunler;
   const [y, a, g] = gun.split('-').map(Number);
   const bugun = new Date(), tar = new Date(y, a - 1, g);
-  $('#baslik').textContent = tar.toDateString() === bugun.toDateString() ? 'Bugünün gerçek fırsatları' : tar.toLocaleDateString('tr-TR', {day: 'numeric', month: 'long'}) + ' fırsatları';
-  $('#f1').textContent = veri.filter(u => u.tur === 'firsat').length + veri.filter(u => u.tur === 'aktuel' && u.durum === 'ucuz').length;
-  $('#f2').textContent = veri.filter(u => u.tur === 'aktuel').length;
+  $('#baslik').textContent = tar.toDateString() === bugun.toDateString() ? 'Bugünün gerçek indirimleri' : tar.toLocaleDateString('tr-TR', {day: 'numeric', month: 'long'}) + ' indirimleri';
+  $('#f1').textContent = veri.filter(u => u.tur === 'firsat').length;
+  $('#f2').textContent = new Set(veri.filter(u => u.tur === 'firsat').map(u => u.grup)).size;
   goster = 60; ciz();
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tur = b.dataset.t; document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); goster = 60; ciz(); });
 $('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; market = b.dataset.m; document.querySelectorAll('#chips button').forEach(x => x.setAttribute('aria-pressed', x === b)); goster = 60; ciz(); });
-['#q', '#sira', '#durum'].forEach(s => $(s).addEventListener('input', () => { goster = 60; ciz(); }));
+$('#kats').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; grup = b.dataset.g; goster = 60; ciz(); });
+['#q', '#sira'].forEach(s => $(s).addEventListener('input', () => { goster = 60; ciz(); }));
 $('#more').addEventListener('click', () => { goster += 60; ciz(); });
 $('#grid').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) detay(goru[+c.dataset.i]); });
 $('#kapat').addEventListener('click', () => $('#dlg').close());
